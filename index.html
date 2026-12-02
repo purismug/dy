@@ -250,7 +250,11 @@
     let page = html.indexOf('<head>') >= 0 ? html.replace('<head>', '<head>' + headExtra) : headExtra + html;
     // 대영 업무매뉴얼 바로가기 버튼 — 상단 '인쇄 · 엑셀 / 인쇄 · PDF' 버튼 바로 아래 (발표 화면에서는 숨김)
     const guideInject = '<style>#dyGuideRow .viewswitch{font-weight:700;color:#0f4c5c;border-color:#8dbac4;cursor:pointer}'
-      + 'body.presenting #dyGuideRow,body.presenting #dyGuideFab{display:none!important}</style>'
+      + 'body.presenting #dyGuideRow,body.presenting #dyGuideFab{display:none!important}'
+      // 프로젝트 상세(일반·발표 화면) 항목 소제목: 관리번호·담당자·계약기간·진행 현황 등을 크고 파랗게 + 왼쪽 띠
+      + '.field>span:first-child,.prog-l>span:first-child{display:block;font-size:13.5px!important;font-weight:800!important;'
+      + 'color:#1a5fb4!important;letter-spacing:-.1px!important;line-height:1.25;margin:0 0 7px;padding:1px 0 1px 8px;border-left:3px solid #1a5fb4}'
+      + '</style>'
       + '<script>(function(){'
       + 'var label="\uD83D\uDCD8 \uB300\uC601 \uC5C5\uBB34\uB9E4\uB274\uC5BC";'
       + 'var pr=document.getElementById("prBtns");'
