@@ -248,14 +248,22 @@
       + '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">'
       + '<title>DY 프로젝트 관리</title>';
     let page = html.indexOf('<head>') >= 0 ? html.replace('<head>', '<head>' + headExtra) : headExtra + html;
-    // 대영 업무매뉴얼 바로가기 버튼 (guide.html — 같은 로그인 토큰 사용)
-    const guideBtn = '<a href="guide.html" id="dyGuideBtn" title="대영 업무매뉴얼"'
-      + ' style="position:fixed;right:18px;bottom:18px;z-index:2147482000;display:flex;align-items:center;gap:6px;'
-      + 'padding:10px 16px;border-radius:24px;background:#0f4c5c;color:#fff;font:600 14px/1 \'Malgun Gothic\',sans-serif;'
-      + 'text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.18)">📘 대영 업무매뉴얼</a>';
+    // 대영 업무매뉴얼 바로가기 버튼 — 상단 '인쇄 · 엑셀 / 인쇄 · PDF' 버튼 바로 아래 (발표 화면에서는 숨김)
+    const guideInject = '<style>#dyGuideRow .viewswitch{font-weight:700;color:#0f4c5c;border-color:#8dbac4;cursor:pointer}'
+      + 'body.presenting #dyGuideRow,body.presenting #dyGuideFab{display:none!important}</style>'
+      + '<script>(function(){'
+      + 'var label="\uD83D\uDCD8 \uB300\uC601 \uC5C5\uBB34\uB9E4\uB274\uC5BC";'
+      + 'var pr=document.getElementById("prBtns");'
+      + 'if(pr&&pr.parentNode){var d=document.createElement("div");d.className="prbtns";d.id="dyGuideRow";'
+      + 'var b=document.createElement("button");b.type="button";b.className="viewswitch";b.title="\uB300\uC601 \uC5C5\uBB34\uB9E4\uB274\uC5BC";b.textContent=label;'
+      + 'b.onclick=function(){location.href="guide.html";};d.appendChild(b);pr.parentNode.insertBefore(d,pr.nextSibling);}'
+      + 'else{var a=document.createElement("a");a.id="dyGuideFab";a.href="guide.html";a.textContent=label;'
+      + 'a.setAttribute("style","position:fixed;right:16px;top:12px;z-index:2147482000;padding:8px 14px;border-radius:20px;background:#0f4c5c;color:#fff;font:600 13px/1 sans-serif;text-decoration:none");'
+      + 'document.body.appendChild(a);}'
+      + '})();<\/script>';
     page = page.lastIndexOf('</body>') >= 0
-      ? page.slice(0, page.lastIndexOf('</body>')) + guideBtn + page.slice(page.lastIndexOf('</body>'))
-      : page + guideBtn;
+      ? page.slice(0, page.lastIndexOf('</body>')) + guideInject + page.slice(page.lastIndexOf('</body>'))
+      : page + guideInject;
     document.open();
     document.write(page);
     document.close();

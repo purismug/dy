@@ -88,7 +88,7 @@ main{flex:1;min-width:0;padding:28px 40px 80px;max-width:1080px}
 .doc h4{font-size:16.5px;font-weight:800;margin:30px 0 12px;padding:7px 12px;border-left:4px solid var(--brand2);background:var(--accent);border-radius:0 6px 6px 0;color:var(--brand);letter-spacing:-.2px}
 .doc h4:first-child,.doc h3:first-child{margin-top:0}
 .doc h5{font-size:15px;font-weight:700;margin:20px 0 8px;color:var(--brand2);padding-bottom:3px;border-bottom:1px dashed #c9d6dc;display:inline-block}
-.ln{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;margin:3px 0}
+.ln{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;margin:3px 0;padding-left:calc(var(--lv,0) * 18px + 16px);text-indent:-16px}
 .ln.lv-b{margin-top:7px}
 .ln.grp{font-weight:700;color:var(--ink);margin-top:14px}
 .doc b.pn{font-weight:700;color:#0b3440}
@@ -155,18 +155,53 @@ mark.cur{outline:2px solid #e0a800}
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1d2733;color:#fff;padding:8px 16px;border-radius:20px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:70}
 #toast.on{opacity:.95}
 @media (max-width:860px){
-  #menuBtn{display:block}
-  .logo span{display:none}
+  html,body{font-size:15px}
+  #menuBtn{display:block;order:0;padding:4px 2px}
   .hideM{display:none}
-  nav{position:fixed;left:0;top:60px;z-index:30;transform:translateX(-100%);transition:transform .2s;box-shadow:4px 0 20px rgba(0,0,0,.12)}
+  header{height:auto;flex-wrap:wrap;gap:6px 8px;padding:8px 10px 10px}
+  .logo{order:1;flex:1;min-width:0}
+  .logo b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .logo small{font-size:11.5px}
+  header .hbtn{order:2;height:32px;padding:0 10px;font-size:13px}
+  .searchWrap{order:3;flex:1 1 100%;max-width:none;margin:0}
+  #q{height:40px;font-size:16px}
+  nav{position:fixed;left:0;top:var(--hh,60px);height:calc(100vh - var(--hh,60px));height:calc(100dvh - var(--hh,60px));width:min(86vw,330px);z-index:30;transform:translateX(-100%);transition:transform .2s;box-shadow:4px 0 20px rgba(0,0,0,.18)}
   body.navOpen nav{transform:none}
-  main{padding:20px 16px 60px}
-  header{gap:8px;padding:0 10px}
-  .searchWrap{min-width:0}
-  .hbtn{padding:0 9px}
-  .doc{padding:16px 14px}
+  body.navOpen main{filter:brightness(.7)}
+  .chHead{padding:12px 14px}
+  .sec{padding:9px 14px 9px 44px;font-size:14px}
+  main{padding:14px 12px 70px}
+  .hero h1{font-size:20px}
+  .cards{grid-template-columns:1fr;gap:10px}
+  .card{padding:14px}
+  .crumb{font-size:12px}
+  .secHead{gap:8px}
+  .secHead h1{font-size:19px;min-width:0;flex:1 1 100%}
+  .editBar{margin-left:0;width:100%;justify-content:space-between;padding-top:0}
+  .upd{white-space:normal;font-size:11.5px}
+  .meta{gap:6px;margin-top:8px}
+  .badge{font-size:11.5px;padding:3px 8px}
+  .toc{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;margin-right:-12px}
+  .toc::-webkit-scrollbar{display:none}
+  .toc button{flex:none;white-space:nowrap;font-size:12.5px;padding:6px 10px}
+  .doc{padding:14px 12px;margin-top:12px;font-size:14.5px;line-height:1.7;border-radius:8px}
+  .doc h4{font-size:15.5px;margin:24px 0 10px;padding:6px 10px}
+  .doc h5{font-size:14.5px;margin:16px 0 6px}
+  .ln{padding-left:calc(var(--lv,0) * 12px + 14px);text-indent:-14px}
+  .ln.grp{margin-top:12px}
+  .tbl{margin-left:0!important;margin-right:-4px}
+  table{font-size:12.5px}
+  th,td{padding:5px 7px}
+  th{white-space:normal}
+  .figs figure{padding:6px}
+  .pager{gap:8px}
+  .pager button{padding:9px 10px;font-size:12px}
+  .pager button b{font-size:13px}
+  .res{padding:11px 12px}
+  .edForm input,.edForm textarea{font-size:16px}
+  .edForm textarea{min-height:52vh;font-size:14px}
+  .box{padding:18px 16px}
 }
-@media (max-width:560px){.logo{display:none}}
 @media print{header,nav,.pager,.toc{display:none}main{padding:0}.doc{border:0}body:not(.reveal) .secret{filter:none}}
 </style>
 </head>
@@ -244,17 +279,34 @@ function needLogin(msg){
     <div class="row" style="justify-content:flex-start"><a class="btn pri" style="display:inline-flex;align-items:center;text-decoration:none" href="./">DY시스템에서 로그인</a></div>
     <p class="src">로그인 후 DY시스템 화면의 <b>📘 대영 업무매뉴얼</b> 버튼을 누르면 이 화면으로 돌아옵니다.</p>`;
 }
+function saveCache(rows){
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify({ meta:{canEdit:!!META.canEdit, updated:META.updated||""},
+    rows: rows.map(x => x.full ? Object.assign({}, x, {content:"※ 계정·비밀번호 항목 – 최신 내용을 불러오는 중입니다…", full:false}) : x) })); } catch(e){}
+}
+function rerender(){
+  if (document.getElementById("edForm")) return;          // 편집 중이면 화면을 바꾸지 않음
+  const q = $("#q").value.trim();
+  if (q) return search(q);
+  const y = window.scrollY; route(); if (location.hash) window.scrollTo(0, y);
+}
 async function loadData(){
-  try { const c = JSON.parse(localStorage.getItem(CACHE_KEY)||"null"); if (c && c.rows) { setData(c.rows); SOURCE="저장본"; } } catch(e){}
+  let shown = false;
+  if (auth()){
+    try {
+      const c = JSON.parse(localStorage.getItem(CACHE_KEY)||"null");
+      if (c && c.rows && c.rows.length){ META = c.meta || {}; setData(c.rows); SOURCE = "저장본 (최신 내용 확인 중)"; route(); shown = true; }
+    } catch(e){}
+  }
   try{
     const r = await be("guide");
     META = r.meta || {};
     setData(r.rows||[]);
     SOURCE = "구글 시트 (" + (META.updated||"최신") + ")";
-    try { localStorage.setItem(CACHE_KEY, JSON.stringify({rows:(r.rows||[]).filter(x=>x.restricted!=="Y" || !x.full)})); } catch(e){}
+    saveCache(r.rows||[]);
+    if (shown) rerender(); else route();
     return true;
   }catch(e){
-    if (DB.length){ toast("서버 연결 실패 – 저장본을 표시합니다"); return true; }
+    if (shown){ toast("서버 연결 실패 – 저장본을 표시합니다"); return true; }
     needLogin(e.code==="TOKEN" ? "로그인 시간이 지났거나 로그인 전입니다. DY시스템에서 다시 로그인해 주세요." : e.message);
     return false;
   }
@@ -316,7 +368,7 @@ function render(content){
     else { lvl=cur+1; }
     lvl=Math.max(lvl,0);
     if (SECRET.test(t)) cls+=" secret";
-    out.push(`<div class="${cls}" style="padding-left:${lvl*18+16}px;text-indent:-16px">${inline(t)}</div>`);
+    out.push(`<div class="${cls}" style="--lv:${lvl}">${inline(t)}</div>`);
     i++;
   }
   return out.join("");
@@ -484,7 +536,10 @@ $("#closeSet").onclick = () => $("#setModal").classList.remove("open");
 $("#csvBtn").onclick = () => { const b=new Blob([toCSV(DB)],{type:"text/csv;charset=utf-8"}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="guideline_db.csv"; a.click(); };
 window.addEventListener("hashchange", route);
 $("#ver").textContent = "(" + new Date().toLocaleDateString("ko-KR",{year:"numeric",month:"2-digit",day:"2-digit"}).replace(/\s/g,"").replace(/\.$/,"") + ")";
-loadData().then(ok => { if (ok) route(); });
+function setHH(){ document.documentElement.style.setProperty("--hh", document.querySelector("header").offsetHeight + "px"); }
+setHH(); window.addEventListener("resize", setHH);
+$("#main").addEventListener("click", e => { if (document.body.classList.contains("navOpen")){ e.stopPropagation(); e.preventDefault(); document.body.classList.remove("navOpen"); } }, true);
+loadData();
 </script>
 </body>
 </html>
