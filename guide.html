@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>업무 가이드라인 · DY</title>
+<title>대영 업무매뉴얼</title>
 <link rel="icon" href="icon-192.png">
 <style>
 :root{
@@ -21,7 +21,8 @@ a{color:var(--brand2)}
 header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;height:60px;padding:0 18px;
   background:var(--brand);color:#fff;box-shadow:0 1px 0 rgba(0,0,0,.08)}
 .logo{display:flex;flex-direction:column;line-height:1.15;cursor:pointer;white-space:nowrap}
-.logo b{font-size:16px;letter-spacing:-.2px}
+.logo b{font-size:17px;letter-spacing:-.2px}
+.logo small{font-size:12.5px;font-weight:400;opacity:.8;margin-left:4px}
 .logo span{font-size:11.5px;opacity:.75}
 #menuBtn{display:none;background:none;border:0;color:#fff;font-size:22px;padding:4px 6px}
 .searchWrap{flex:1;max-width:620px;position:relative;margin-left:auto;margin-right:auto}
@@ -83,10 +84,27 @@ main{flex:1;min-width:0;padding:28px 40px 80px;max-width:1080px}
 .toc button:hover{background:var(--accent)}
 .doc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px 26px;margin-top:16px;line-height:1.75}
 .doc h3{font-size:16px;margin:18px 0 6px;color:var(--brand)}
-.doc h4{font-size:15.5px;margin:20px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--line);color:var(--ink)}
+.doc{font-size:14.5px}
+.doc h4{font-size:16.5px;font-weight:800;margin:30px 0 12px;padding:7px 12px;border-left:4px solid var(--brand2);background:var(--accent);border-radius:0 6px 6px 0;color:var(--brand);letter-spacing:-.2px}
 .doc h4:first-child,.doc h3:first-child{margin-top:0}
-.doc h5{font-size:14.5px;margin:12px 0 4px;color:var(--brand2)}
-.ln{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.doc h5{font-size:15px;font-weight:700;margin:20px 0 8px;color:var(--brand2);padding-bottom:3px;border-bottom:1px dashed #c9d6dc;display:inline-block}
+.ln{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;margin:3px 0}
+.ln.lv-b{margin-top:7px}
+.ln.grp{font-weight:700;color:var(--ink);margin-top:14px}
+.doc b.pn{font-weight:700;color:#0b3440}
+.secHead{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.secHead h1{flex:1;min-width:240px}
+.editBar{display:flex;align-items:center;gap:10px;margin-left:auto;padding-top:4px}
+.upd{font-size:12px;color:var(--ink3);white-space:nowrap}
+.upd b{color:var(--ink2);font-weight:600}
+.editBtn{height:32px;padding:0 14px;border-radius:7px;border:1px solid var(--brand2);background:#fff;color:var(--brand);font-size:13px;font-weight:600}
+.editBtn:hover{background:var(--accent)}
+.editBtn:disabled{opacity:.45;cursor:not-allowed}
+.edForm label{display:block;font-size:12.5px;font-weight:700;color:var(--ink2);margin:12px 0 4px}
+.edForm input,.edForm textarea{width:100%;border:1px solid #cfd8de;border-radius:7px;padding:8px 10px;font:inherit;font-size:14px}
+.edForm textarea{min-height:56vh;font-family:Consolas,"D2Coding","Malgun Gothic",monospace;font-size:13.5px;line-height:1.6;resize:vertical}
+.edHelp{font-size:12px;color:var(--ink3);margin-top:6px;line-height:1.6}
+.edHelp code{background:#f1f4f6;padding:0 4px;border-radius:3px}
 .ln.k{font-weight:700;color:var(--ink)}
 .ln.note2{color:var(--warn)}
 .tbl{overflow:auto;margin:10px 0 12px}
@@ -155,7 +173,7 @@ mark.cur{outline:2px solid #e0a800}
 <body>
 <header>
   <button id="menuBtn" aria-label="목차">☰</button>
-  <div class="logo" id="homeBtn"><b>환경사업부 업무 가이드라인</b><span>DY시스템 · <span id="ver"></span></span></div>
+  <div class="logo" id="homeBtn"><b>대영 업무매뉴얼 <small id="ver"></small></b></div>
   <div class="searchWrap">
     <input id="q" type="search" placeholder="검색 (예: 지출결의서, 최신애, 실적보고, 프린터)" autocomplete="off">
     <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -205,6 +223,7 @@ function setData(rows){
     if (!map[r.chapter_no]){ map[r.chapter_no] = {no:r.chapter_no, title:r.chapter_title, owner:r.chapter_owner, secs:[]}; CH.push(map[r.chapter_no]); }
     map[r.chapter_no].secs.push(r);
   }
+  buildNames();
 }
 function auth(){ try { const a = JSON.parse(localStorage.getItem(AUTH_KEY)||"null"); return a && a.token && a.exp > Date.now() ? a : null; } catch(e){ return null; } }
 async function be(action, args){
@@ -221,9 +240,9 @@ function toCSV(rows){
   return "﻿" + [cols.join(","), ...rows.map(r => cols.map(c=>q(r[c])).join(","))].join("\n");
 }
 function needLogin(msg){
-  $("#main").innerHTML = `<div class="hero"><h1>업무 가이드라인</h1><p>${esc(msg||"DY시스템 로그인이 필요합니다.")}</p></div>
+  $("#main").innerHTML = `<div class="hero"><h1>대영 업무매뉴얼</h1><p>${esc(msg||"DY시스템 로그인이 필요합니다.")}</p></div>
     <div class="row" style="justify-content:flex-start"><a class="btn pri" style="display:inline-flex;align-items:center;text-decoration:none" href="./">DY시스템에서 로그인</a></div>
-    <p class="src">로그인 후 DY시스템 화면의 <b>📘 업무 가이드</b> 버튼을 누르면 이 화면으로 돌아옵니다.</p>`;
+    <p class="src">로그인 후 DY시스템 화면의 <b>📘 대영 업무매뉴얼</b> 버튼을 누르면 이 화면으로 돌아옵니다.</p>`;
 }
 async function loadData(){
   try { const c = JSON.parse(localStorage.getItem(CACHE_KEY)||"null"); if (c && c.rows) { setData(c.rows); SOURCE="저장본"; } } catch(e){}
@@ -249,9 +268,24 @@ function imgSrc(v, el){
   return "";
 }
 
+/* ---------- people names (bold) ---------- */
+const TITLES = "대표이사|부사장|사장|전무|상무|이사|부장|차장|과장|대리|주임|사원|실장|팀장";
+let NAME_RE = null;
+function buildNames(){
+  const set = new Set(), stop = /^(담당자|책임자|관리자|실무자|사업자|부서장|감독관|발주처|대표이|운전자|입사자|제출자|외주업|협력사|본사의|업무부|경리부|관리부|준공검|환경부|지자체|반드시|비상근|사무기|정보는|사본은|안될시)$/;
+  for (const r of DB){
+    [r.section_deputy, r.chapter_owner].join(",").split(/[,\s]+/).forEach(n => { if (/^[가-힣]{3,4}$/.test(n)) set.add(n); });
+    const re = new RegExp("(?:^|[\\s(·,/:])([가-힣]{3})\\s?(?:" + TITLES + ")", "g"); let m;
+    while ((m = re.exec(r.content))) if (!stop.test(m[1])) set.add(m[1]);
+  }
+  const names = [...set].sort((a,b)=>b.length-a.length);
+  NAME_RE = names.length ? new RegExp("(" + names.join("|") + ")(\\s?(?:" + TITLES + "))?(님)?", "g") : null;
+}
+function boldNames(h){ return NAME_RE ? h.replace(NAME_RE, '<b class="pn">$&</b>') : h; }
+
 /* ---------- content renderer ---------- */
 function inline(s){
-  let h = esc(s);
+  let h = boldNames(esc(s));
   h = h.replace(/(https?:\/\/[^\s)<]+[^\s)<.,])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
   h = h.replace(/(\\\\[^\s,)'’”]+(?:\\[^\s,)'’”]*)*)/g, '<code class="path" title="클릭하여 경로 복사">$1</code>');
   h = h.replace(/&lt;br&gt;/g, "<br>");
@@ -274,7 +308,7 @@ function render(content){
     if (t.startsWith("## ")){ out.push(`<h3>${inline(t.slice(3))}</h3>`); cur=-1; i++; continue; }
     if (/^\d+\)\s/.test(t)){ const id="h"+out.length; out.push(`<h4 id="${id}" data-toc="${esc(t)}">${inline(t)}</h4>`); cur=0; lastDash=false; i++; continue; }
     if (/^[가-하]\)\s/.test(t)){ out.push(`<h5>${inline(t)}</h5>`); cur=1; lastDash=false; i++; continue; }
-    if (/^[◦∘○•]/.test(t)){ lvl=cur+1; lastDash=false; }
+    if (/^[◦∘○•]/.test(t)){ lvl=cur+1; lastDash=false; const nx=(lines.slice(i+1).find(x=>x.trim())||"").trim(); cls += /^[-–]/.test(nx) ? " grp" : " lv-b"; }
     else if (/^[※*]/.test(t)){ lvl=cur+1; cls+=" note2"; lastDash=false; }
     else if (/^[-–]/.test(t)){ lvl=cur+2; lastDash=true; }
     else if (/^([①-⑳]|\d+\.\s|→|⇒|\(필요시\))/.test(t)){ lvl=cur+(lastDash?3:2); }
@@ -307,7 +341,7 @@ function drawNav(activeId){
 function showHome(){
   drawNav(null);
   const total = DB.length;
-  $("#main").innerHTML = `<div class="hero"><h1>업무 가이드라인</h1><p>㈜대영엔지니어링 환경사업부 · ${VERSION} · ${CH.length}개 장 / ${total}개 항목</p></div>
+  $("#main").innerHTML = `<div class="hero"><h1>대영 업무매뉴얼</h1><p>㈜대영엔지니어링 환경사업부 · ${CH.length}개 장 / ${total}개 항목</p></div>
     ${BY["0-공통"]?`<div class="note">${esc(BY["0-공통"].content)}</div>`:""}
     <div class="cards">${CH.filter(c=>c.no!=="0").map(c=>`<div class="card"><h3><span class="chNo">${esc(c.no)}</span>${esc(c.title)}</h3>
       <div class="own">${c.owner?"정 : "+esc(c.owner)+" · ":""}${c.secs.length}개 항목</div>
@@ -322,12 +356,13 @@ function showSection(id, terms){
   const imgs = (s.images||"").split(",").map(x=>x.trim()).filter(Boolean);
   $("#main").innerHTML = `
     <div class="crumb"><button data-home>홈</button> › ${esc(s.chapter_no)}. ${esc(s.chapter_title)}</div>
-    <div class="secHead"><h1>${esc(lab(s))} ${esc(s.section_title)}</h1></div>
+    <div class="secHead"><h1>${esc(lab(s))} ${esc(s.section_title)}</h1>
+      <div class="editBar"><span class="upd">최종 수정 <b>${esc(s.updated_at||"-")}</b>${s.updated_by?` · <b>${esc(s.updated_by)}</b>`:""}</span>
+        ${META.canEdit?`<button class="editBtn" data-edit="${esc(s.id)}" ${s.restricted==="Y"&&!s.full?'disabled title="계정정보 원문 열람 권한이 없어 편집할 수 없습니다"':""}>✎ 편집</button>`:""}</div></div>
     <div class="meta">
       ${s.chapter_owner?`<span class="badge">정 <b>${esc(s.chapter_owner)}</b></span>`:""}
       ${s.section_deputy?`<span class="badge">부 <b>${esc(s.section_deputy)}</b></span>`:""}
       ${s.page?`<span class="badge">원문 p.${esc(s.page)}</span>`:""}
-      ${s.updated_at?`<span class="badge">수정 ${esc(s.updated_at)}${s.updated_by?" · "+esc(s.updated_by):""}</span>`:""}
       ${s.restricted==="Y"?`<span class="badge warn">🔒 민감정보 포함 – 흐림 처리 (클릭 시 표시)</span>`:""}
     </div>
     <div class="toc" id="toc"></div>
@@ -344,6 +379,27 @@ function showSection(id, terms){
   }
   window.scrollTo(0,0);
 }
+function showEdit(id){
+  const s = BY[id]; if (!s) return;
+  $("#toc").innerHTML = "";
+  $(".pager").style.display = "none";
+  $("#doc").innerHTML = `<form class="edForm" id="edForm">
+    <label>제목</label><input name="section_title" value="${esc(s.section_title)}">
+    <label>부 담당자 (쉼표로 구분)</label><input name="section_deputy" value="${esc(s.section_deputy)}">
+    <label>본문</label><textarea name="content" spellcheck="false">${esc(s.content)}</textarea>
+    <div class="edHelp">서식: <code>1)</code> 소제목 · <code>가)</code> 세부제목 · <code>◦</code> 항목 · <code>-</code> 하위 항목 · <code>※</code> 주의 · <code>| 칸 | 칸 |</code> 표(첫 줄 머리글, 칸 안 줄바꿈 &lt;br&gt;) · 사람 이름은 자동으로 굵게 표시됩니다.</div>
+    <div class="row"><button type="button" class="btn" id="edCancel">취소</button><button type="submit" class="btn pri" id="edSave">저장</button></div></form>`;
+  $("#edCancel").onclick = () => showSection(id);
+  $("#edForm").onsubmit = async ev => {
+    ev.preventDefault();
+    const f = ev.target, btn = $("#edSave"); btn.disabled = true; btn.textContent = "저장 중…";
+    try{
+      const row = await be("guideSave", { id, base: s.updated_at || "", section_title: f.section_title.value.trim(), section_deputy: f.section_deputy.value.trim(), content: f.content.value.replace(/\r/g,"") });
+      Object.assign(s, row); setData(DB); showSection(id); toast("저장했습니다");
+    }catch(e){ btn.disabled = false; btn.textContent = "저장"; alertBox(e.message); }
+  };
+}
+function alertBox(m){ toast(m); const d=document.createElement("div"); d.className="note"; d.textContent=m; const f=$("#edForm"); if (f) f.prepend(d); }
 function highlight(root, terms){
   const re = new RegExp("(" + terms.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|") + ")", "gi");
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -400,6 +456,7 @@ function go(id, terms){ document.body.classList.remove("navOpen"); const h = "#/
 function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("on"); clearTimeout(toast._); toast._=setTimeout(()=>t.classList.remove("on"),1800); }
 
 document.addEventListener("click", e => {
+  const ed = e.target.closest("[data-edit]"); if (ed){ showEdit(ed.dataset.edit); return; }
   const el = e.target.closest("[data-id],[data-home],.chHead,[data-jump],code.path,.secret,.figs img");
   if (!el) return;
   if (el.matches(".secret") && !document.body.classList.contains("reveal") && !el.classList.contains("shown")){ el.classList.add("shown"); return; }
@@ -426,7 +483,7 @@ $("#setBtn").onclick = () => { $("#srcNow").textContent=SOURCE; $("#sheetLinks")
 $("#closeSet").onclick = () => $("#setModal").classList.remove("open");
 $("#csvBtn").onclick = () => { const b=new Blob([toCSV(DB)],{type:"text/csv;charset=utf-8"}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="guideline_db.csv"; a.click(); };
 window.addEventListener("hashchange", route);
-$("#ver").textContent = VERSION;
+$("#ver").textContent = "(" + new Date().toLocaleDateString("ko-KR",{year:"numeric",month:"2-digit",day:"2-digit"}).replace(/\s/g,"").replace(/\.$/,"") + ")";
 loadData().then(ok => { if (ok) route(); });
 </script>
 </body>
