@@ -202,6 +202,37 @@ mark.cur{outline:2px solid #e0a800}
   .edForm textarea{min-height:52vh;font-size:14px}
   .box{padding:18px 16px}
 }
+/* v3 수정요청(파란 글씨) · 내보내기 */
+.rq{color:#1f5bd8!important}
+.doc .rq b.pn,.doc .rq a{color:#1f5bd8}
+.doc h4.rq{border-left-color:#1f5bd8;background:#eaf0fd}
+.rqdel,.rqdel b.pn{color:#1f5bd8!important;text-decoration:line-through;opacity:.55}
+tr.rq td,tr.rq th{color:#1f5bd8;background:#f4f7fe}
+tr.rqdel td,tr.rqdel th{color:#1f5bd8;text-decoration:line-through;opacity:.55}
+.reqBar{margin:14px 0 0;padding:11px 14px;border:1px solid #bcd0f7;background:#f1f5fe;border-radius:9px;font-size:13.5px;color:#23407a;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.reqBar b{color:#1f5bd8}
+.reqBar .sp{flex:1}
+.reqBar .note3{flex-basis:100%;font-size:12.5px;color:#4a5868;line-height:1.55}
+.rqBtn{height:30px;padding:0 12px;border-radius:7px;border:1px solid #9db7ec;background:#fff;color:#1f5bd8;font-size:12.5px;font-weight:600}
+.rqBtn:hover{background:#eaf0fd}
+.rqBtn.ok{background:#1f5bd8;border-color:#1f5bd8;color:#fff}
+.rqBtn.no{color:#b4541a;border-color:#f2c7a6}
+.rqDot{display:inline-block;font-size:10.5px;line-height:16px;padding:0 5px;border-radius:8px;background:#e3ebfd;color:#1f5bd8;font-weight:700;margin-left:4px;vertical-align:1px}
+.hbtn .cnt{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#fff;color:var(--brand);font-weight:700;font-size:11.5px;margin-left:4px;line-height:18px}
+.exRow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.exRow label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:7px;padding:7px 10px;font-size:13.5px;cursor:pointer;color:var(--ink)}
+.exRow label.dis{opacity:.45;cursor:not-allowed}
+.exRow input{width:auto!important;height:auto!important;margin:0}
+.exBtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.exBtns .btn{height:46px;font-weight:700;color:var(--brand)}
+.exBtns .btn:disabled{opacity:.5;cursor:wait}
+.reqList button{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin-bottom:8px;font-size:13.5px;color:var(--ink)}
+.reqList button:hover{border-color:#1f5bd8}
+.reqList small{display:block;color:var(--ink3);font-size:12px;margin-top:2px}
+.reqInfo{font-size:12.5px;color:#23407a;background:#f1f5fe;border:1px solid #bcd0f7;border-radius:7px;padding:8px 10px;margin-bottom:6px;line-height:1.6}
+.box label.fl{display:block;font-size:12.5px;font-weight:700;color:var(--ink2);margin:10px 0 4px}
+.msgErr{color:var(--warn)}
+@media print{.reqBar{display:none}}
 @media print{header,nav,.pager,.toc{display:none}main{padding:0}.doc{border:0}body:not(.reveal) .secret{filter:none}}
 </style>
 </head>
@@ -216,6 +247,8 @@ mark.cur{outline:2px solid #e0a800}
   </div>
   <a class="hbtn" href="./" style="display:flex;align-items:center;text-decoration:none" title="DY 프로젝트 관리로">← DY<span class="hideM">시스템</span></a>
   <button class="hbtn" id="revealBtn" title="계정·비밀번호 등 민감정보 표시/가리기">🔒<span class="hideM"> 민감정보</span></button>
+  <button class="hbtn" id="reqBtn" title="승인 대기 중인 수정요청" style="display:none">📝<span class="hideM"> 수정요청</span><span class="cnt" id="reqCnt">0</span></button>
+  <button class="hbtn" id="exBtn" title="매뉴얼 내보내기 (엑셀 · PDF · 한글 HWPX)">⤓<span class="hideM"> 내보내기</span></button>
   <button class="hbtn" id="setBtn" title="데이터 설정">⚙<span class="hideM"> 데이터</span></button>
 </header>
 <div class="wrap">
@@ -226,10 +259,31 @@ mark.cur{outline:2px solid #e0a800}
 <div class="modal" id="setModal"><div class="box">
   <h2>가이드라인 데이터</h2>
   <p>현재 데이터: <b id="srcNow"></b></p>
-  <p>내용 수정은 구글드라이브 <b>대영_업무매뉴얼</b> 폴더의 <b>가이드라인_DB</b> 시트(계정·비밀번호는 <b>가이드라인_DB_비공개(계정정보)</b> 시트)에서 합니다. 저장하면 이 화면을 새로 열 때 바로 반영됩니다.</p>
+  <p>내용 수정은 각 항목의 <b>✎ 수정요청</b>으로 합니다. 요청한 부분은 <b style="color:#1f5bd8">파란 글씨</b>로 보이고, <b>관리자급</b> 중 한 명이 승인하면 원래 글자색으로 반영됩니다(관리자급은 <b>✎ 편집</b>으로 바로 수정).</p>
+  <p>원본 데이터는 구글드라이브 <b>대영_업무매뉴얼</b> 폴더의 <b>가이드라인_DB</b> 시트(계정·비밀번호와 수정요청 기록은 <b>가이드라인_DB_비공개(계정정보)</b> 시트)입니다.</p>
   <p id="sheetLinks"></p>
   <p style="margin-top:10px"><b>본문 서식 규칙</b>: <code>1)</code> 소제목 · <code>가)</code> 세부제목 · <code>◦ ※ -</code> 항목 · <code>| a | b |</code> 표(첫 줄 머리글, 셀 안 줄바꿈 &lt;br&gt;) · <code>## </code> 강조 제목 · status 칸에 <b>숨김</b> 입력 시 화면에서 제외</p>
   <div class="row"><button class="btn" id="csvBtn">CSV 내보내기</button><button class="btn pri" id="closeSet">닫기</button></div>
+</div></div>
+<div class="modal" id="exModal"><div class="box">
+  <h2>매뉴얼 내보내기</h2>
+  <p>범위를 고른 뒤 파일 형식을 누르세요. <b>승인된 내용</b>만 담기고(대기 중인 수정요청 제외), 계정·비밀번호는 가림 처리됩니다.</p>
+  <div class="exRow" id="exScope"></div>
+  <div class="exBtns"><button class="btn" data-fmt="xlsx">엑셀</button><button class="btn" data-fmt="pdf">PDF</button><button class="btn" data-fmt="hwpx">한글 (HWPX)</button></div>
+  <p id="exMsg" style="min-height:22px;margin:10px 0 0"></p>
+  <div class="row"><button class="btn pri" id="exClose">닫기</button></div>
+</div></div>
+<div class="modal" id="reqModal"><div class="box">
+  <h2>승인 대기 중인 수정요청</h2>
+  <div class="reqList" id="reqList"></div>
+  <div class="row"><button class="btn pri" id="reqClose">닫기</button></div>
+</div></div>
+<div class="modal" id="decModal"><div class="box">
+  <h2 id="decTitle"></h2>
+  <p id="decText"></p>
+  <label class="fl" id="decNoteLab">메모 (선택)</label><input id="decNote" maxlength="300" autocomplete="off">
+  <p id="decMsg" class="msgErr" style="min-height:18px;margin:8px 0 0"></p>
+  <div class="row"><button class="btn" id="decCancel">취소</button><button class="btn pri" id="decOk">확인</button></div>
 </div></div>
 <div id="zoom"><img alt=""></div>
 <div id="toast"></div>
@@ -238,7 +292,7 @@ mark.cur{outline:2px solid #e0a800}
 const VERSION = "2026. 11.";
 const BE_URL = "https://script.google.com/macros/s/AKfycbzLgDoa1MqM2Ik5d0Sk1nDEzVy8833WPJjh0at9KjV3DJDPsKfvJ1kW_TWYFYZGZbC2/exec";
 const AUTH_KEY = "dy.auth.v2";              // DY시스템 입구(index.html)가 저장한 로그인 토큰을 그대로 사용
-const CACHE_KEY = "dyguide.cache.v1";       // 마지막으로 받은 내용(민감항목 제외) — 빠른 첫 화면용
+const CACHE_KEY = "dyguide.cache.v2";       // 마지막으로 받은 내용(민감항목 제외) — 빠른 첫 화면용
 
 let DB = [], CH = [], BY = {}, ORDER = [], SOURCE = "", META = {};
 const IMGCACHE = {};
@@ -259,6 +313,13 @@ function setData(rows){
     map[r.chapter_no].secs.push(r);
   }
   buildNames();
+  countPending();
+}
+function countPending(){
+  const n = DB.filter(r => r.req).length;
+  META.pending = n;
+  $("#reqCnt").textContent = n;
+  $("#reqBtn").style.display = n ? "" : "none";
 }
 function auth(){ try { const a = JSON.parse(localStorage.getItem(AUTH_KEY)||"null"); return a && a.token && a.exp > Date.now() ? a : null; } catch(e){ return null; } }
 async function be(action, args){
@@ -280,8 +341,12 @@ function needLogin(msg){
     <p class="src">로그인 후 DY시스템 화면의 <b>📘 대영 업무매뉴얼</b> 버튼을 누르면 이 화면으로 돌아옵니다.</p>`;
 }
 function saveCache(rows){
-  try { localStorage.setItem(CACHE_KEY, JSON.stringify({ meta:{canEdit:!!META.canEdit, updated:META.updated||""},
-    rows: rows.map(x => x.full ? Object.assign({}, x, {content:"※ 계정·비밀번호 항목 – 최신 내용을 불러오는 중입니다…", full:false}) : x) })); } catch(e){}
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify({ meta:{canEdit:!!META.canEdit, canRequest:!!META.canRequest, canApprove:!!META.canApprove, updated:META.updated||""},
+    rows: rows.map(x => {
+      let y = x.full ? Object.assign({}, x, {content:"※ 계정·비밀번호 항목 – 최신 내용을 불러오는 중입니다…", full:false}) : x;
+      if (y.req && x.restricted === "Y") y = Object.assign({}, y, {req: Object.assign({}, y.req, {content: undefined, hidden: true})});
+      return y;
+    }) })); } catch(e){}
 }
 function rerender(){
   if (document.getElementById("edForm")) return;          // 편집 중이면 화면을 바꾸지 않음
@@ -343,23 +408,40 @@ function inline(s){
   h = h.replace(/&lt;br&gt;/g, "<br>");
   return h;
 }
-function render(content){
+// v3 줄 단위 비교: 요청 본문의 새 줄/바뀐 줄 = add, 지워지는 줄 = del (화면에 파란 글씨 · 취소선)
+function lineDiff(a, b){
+  const A = String(a||"").replace(/\r/g,"").split("\n"), B = String(b||"").replace(/\r/g,"").split("\n");
+  const ta = A.map(x=>x.trim()), tb = B.map(x=>x.trim());
+  const n = A.length, m = B.length;
+  const L = []; for (let i = 0; i <= n; i++) L.push(new Uint16Array(m+1));
+  for (let i = n-1; i >= 0; i--) for (let j = m-1; j >= 0; j--) L[i][j] = ta[i]===tb[j] ? L[i+1][j+1]+1 : Math.max(L[i+1][j], L[i][j+1]);
+  const lines = [], flags = []; let i = 0, j = 0;
+  while (i < n || j < m){
+    if (i < n && j < m && ta[i] === tb[j]){ lines.push(B[j]); flags.push(""); i++; j++; }
+    else if (i < n && (j >= m || L[i+1][j] >= L[i][j+1])){ if (ta[i]){ lines.push(A[i]); flags.push("del"); } i++; }
+    else { lines.push(B[j]); flags.push(tb[j] ? "add" : ""); j++; }
+  }
+  return {content: lines.join("\n"), flags};
+}
+function render(content, flags){
   const lines = String(content||"").split("\n");
+  const fc = k => flags && flags[k] ? (flags[k]==="add" ? " rq" : " rqdel") : "";
   let out = [], cur = -1, i = 0, lastDash = false;
   while (i < lines.length){
     const t = lines[i].trim();
     if (!t){ i++; continue; }
     if (t.startsWith("|")){
-      const tb = [];
-      while (i < lines.length && lines[i].trim().startsWith("|")){ tb.push(lines[i].trim().replace(/^\||\|$/g,"").split("|").map(x=>x.trim())); i++; }
+      const tb = [], tf = [];
+      while (i < lines.length && lines[i].trim().startsWith("|")){ tb.push(lines[i].trim().replace(/^\||\|$/g,"").split("|").map(x=>x.trim())); tf.push(fc(i).trim()); i++; }
       const sec = SECRET.test(tb.flat().join(" ")) ? " secret" : "";
-      out.push(`<div class="tbl${sec}" style="margin-left:${Math.max(cur+1,0)*18}px"><table><thead><tr>${tb[0].map(c=>`<th>${inline(c)}</th>`).join("")}</tr></thead><tbody>${tb.slice(1).map(r=>`<tr>${r.map(c=>`<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
+      out.push(`<div class="tbl${sec}" style="margin-left:${Math.max(cur+1,0)*18}px"><table><thead><tr class="${tf[0]}">${tb[0].map(c=>`<th>${inline(c)}</th>`).join("")}</tr></thead><tbody>${tb.slice(1).map((r,k)=>`<tr class="${tf[k+1]}">${r.map(c=>`<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
       continue;
     }
     let tag="div", cls="ln", lvl;
-    if (t.startsWith("## ")){ out.push(`<h3>${inline(t.slice(3))}</h3>`); cur=-1; i++; continue; }
-    if (/^\d+\)\s/.test(t)){ const id="h"+out.length; out.push(`<h4 id="${id}" data-toc="${esc(t)}">${inline(t)}</h4>`); cur=0; lastDash=false; i++; continue; }
-    if (/^[가-하]\)\s/.test(t)){ out.push(`<h5>${inline(t)}</h5>`); cur=1; lastDash=false; i++; continue; }
+    const f = fc(i);
+    if (t.startsWith("## ")){ out.push(`<h3 class="${f.trim()}">${inline(t.slice(3))}</h3>`); cur=-1; i++; continue; }
+    if (/^\d+\)\s/.test(t)){ const id="h"+out.length; out.push(`<h4 id="${id}" class="${f.trim()}" data-toc="${esc(t)}">${inline(t)}</h4>`); cur=0; lastDash=false; i++; continue; }
+    if (/^[가-하]\)\s/.test(t)){ out.push(`<h5 class="${f.trim()}">${inline(t)}</h5>`); cur=1; lastDash=false; i++; continue; }
     if (/^[◦∘○•]/.test(t)){ lvl=cur+1; lastDash=false; const nx=(lines.slice(i+1).find(x=>x.trim())||"").trim(); cls += /^[-–]/.test(nx) ? " grp" : " lv-b"; }
     else if (/^[※*]/.test(t)){ lvl=cur+1; cls+=" note2"; lastDash=false; }
     else if (/^[-–]/.test(t)){ lvl=cur+2; lastDash=true; }
@@ -368,7 +450,7 @@ function render(content){
     else { lvl=cur+1; }
     lvl=Math.max(lvl,0);
     if (SECRET.test(t)) cls+=" secret";
-    out.push(`<div class="${cls}" style="--lv:${lvl}">${inline(t)}</div>`);
+    out.push(`<div class="${cls}${f}" style="--lv:${lvl}">${inline(t)}</div>`);
     i++;
   }
   return out.join("");
@@ -382,7 +464,7 @@ function navHTML(activeId){
     return `<div class="ch${open?" open":""}" data-ch="${esc(c.no)}">
       <button class="chHead"><span class="chNo">${c.no==="0"?"★":esc(c.no)}</span>
         <span class="chTitle">${esc(c.title)}${c.owner?`<span class="chOwner">정 : ${esc(c.owner)}</span>`:""}</span><span class="caret">▶</span></button>
-      <div class="secList">${c.secs.map(s=>`<button class="sec${s.id===activeId?" active":""}" data-id="${esc(s.id)}"><span class="lab">${esc(lab(s))}</span><span>${esc(s.section_title)}${s.restricted==="Y"?' <span class="lock">🔒</span>':""}</span></button>`).join("")}</div></div>`;
+      <div class="secList">${c.secs.map(s=>`<button class="sec${s.id===activeId?" active":""}" data-id="${esc(s.id)}"><span class="lab">${esc(lab(s))}</span><span>${esc(s.section_title)}${s.restricted==="Y"?' <span class="lock">🔒</span>':""}${s.req?'<span class="rqDot">요청</span>':""}</span></button>`).join("")}</div></div>`;
   }).join("");
 }
 function lab(s){ return /^[가-힣]$/.test(s.section_label) ? s.section_label+"." : (s.section_label==="공통"||s.section_label==="부록" ? "·" : s.section_label); }
@@ -391,34 +473,63 @@ function drawNav(activeId){
   const a = $("#nav .sec.active"); if (a) a.scrollIntoView({block:"nearest"});
 }
 function showHome(){
+  CUR_ID = null;
   drawNav(null);
   const total = DB.length;
   $("#main").innerHTML = `<div class="hero"><h1>대영 업무매뉴얼</h1><p>㈜대영엔지니어링 환경사업부 · ${CH.length}개 장 / ${total}개 항목</p></div>
     ${BY["0-공통"]?`<div class="note">${esc(BY["0-공통"].content)}</div>`:""}
     <div class="cards">${CH.filter(c=>c.no!=="0").map(c=>`<div class="card"><h3><span class="chNo">${esc(c.no)}</span>${esc(c.title)}</h3>
       <div class="own">${c.owner?"정 : "+esc(c.owner)+" · ":""}${c.secs.length}개 항목</div>
-      <ul>${c.secs.map(s=>`<li><button data-id="${esc(s.id)}">${esc(lab(s))} ${esc(s.section_title)}</button></li>`).join("")}</ul></div>`).join("")}</div>
+      <ul>${c.secs.map(s=>`<li><button data-id="${esc(s.id)}">${esc(lab(s))} ${esc(s.section_title)}${s.req?'<span class="rqDot">요청</span>':""}</button></li>`).join("")}</ul></div>`).join("")}</div>
     <div class="src">데이터: ${esc(SOURCE)} · 검색창에 <b>/</b> 키로 바로 이동</div>`;
   window.scrollTo(0,0);
 }
+let CUR_ID = null;
+const VIEW_ORIG = {};   // 항목별 '승인 전 원래 내용 보기'
+function reqBar(s){
+  const q = s.req; if (!q) return "";
+  const adm = !!META.canApprove, orig = !!VIEW_ORIG[s.id];
+  return `<div class="reqBar" id="reqBar"><span>📝 <b>${esc(q.requested_by)}</b>님 수정요청 · ${esc(q.requested_at)} · 관리자급 승인 대기</span><span class="sp"></span>
+    ${q.hidden?"":`<button class="rqBtn" data-rq="view">${orig?"수정요청 보기":"원래 내용 보기"}</button>`}
+    ${q.mine&&!adm?`<button class="rqBtn" data-edit-req="${esc(s.id)}">요청 고치기</button>`:""}
+    ${q.mine?`<button class="rqBtn no" data-rq="withdraw">요청 철회</button>`:""}
+    ${adm?`<button class="rqBtn no" data-rq="reject">반려</button><button class="rqBtn ok" data-rq="approve">승인</button>`:""}
+    ${q.note?`<div class="note3">요청 사유 : ${esc(q.note)}</div>`:""}
+    <div class="note3">${q.hidden?"계정정보 항목이라 요청 내용은 원문 열람 권한이 있는 사람만 볼 수 있습니다."
+      : orig?"지금은 승인된 <b>원래 내용</b>을 보고 있습니다."
+      : `<b>파란 글씨</b>는 요청으로 새로 들어가거나 바뀌는 줄, <span class="rqdel">취소선</span>은 지워지는 줄입니다. 승인되면 원래 글자색으로 반영됩니다.`}</div>
+  </div>`;
+}
 function showSection(id, terms){
   const s = BY[id]; if (!s) return showHome();
+  CUR_ID = id;
   drawNav(id);
   const idx = ORDER.indexOf(id), prev = BY[ORDER[idx-1]], next = BY[ORDER[idx+1]];
   const imgs = (s.images||"").split(",").map(x=>x.trim()).filter(Boolean);
+  const q = s.req && !s.req.hidden && !VIEW_ORIG[id] ? s.req : null;
+  const d = q ? lineDiff(s.content, q.content) : null;
+  const tCh = q && String(q.section_title||"") !== String(s.section_title||"");
+  const dCh = q && String(q.section_deputy||"") !== String(s.section_deputy||"");
+  const lockd = s.restricted==="Y" && !s.full;
+  const lockAttr = lockd ? 'disabled title="계정정보 원문 열람 권한이 없어 편집할 수 없습니다"' : "";
+  const busy = s.req && !s.req.mine ? 'disabled title="다른 사람의 수정요청이 승인 대기 중입니다"' : "";
+  const btn = META.canEdit ? `<button class="editBtn" data-edit="${esc(s.id)}" ${lockAttr}>✎ 편집</button>`
+    : META.canRequest ? `<button class="editBtn" data-edit-req="${esc(s.id)}" ${lockAttr||busy}>✎ ${s.req&&s.req.mine?"요청 고치기":"수정요청"}</button>` : "";
   $("#main").innerHTML = `
     <div class="crumb"><button data-home>홈</button> › ${esc(s.chapter_no)}. ${esc(s.chapter_title)}</div>
-    <div class="secHead"><h1>${esc(lab(s))} ${esc(s.section_title)}</h1>
+    <div class="secHead"><h1>${esc(lab(s))} ${tCh?`<span class="rqdel">${esc(s.section_title)}</span> <span class="rq">${esc(q.section_title)}</span>`:esc(s.section_title)}</h1>
       <div class="editBar"><span class="upd">최종 수정 <b>${esc(s.updated_at||"-")}</b>${s.updated_by?` · <b>${esc(s.updated_by)}</b>`:""}</span>
-        ${META.canEdit?`<button class="editBtn" data-edit="${esc(s.id)}" ${s.restricted==="Y"&&!s.full?'disabled title="계정정보 원문 열람 권한이 없어 편집할 수 없습니다"':""}>✎ 편집</button>`:""}</div></div>
+        ${btn}</div></div>
     <div class="meta">
       ${s.chapter_owner?`<span class="badge">정 <b>${esc(s.chapter_owner)}</b></span>`:""}
-      ${s.section_deputy?`<span class="badge">부 <b>${esc(s.section_deputy)}</b></span>`:""}
+      ${dCh?`<span class="badge">부 <b class="rq">${esc(q.section_deputy||"(없음)")}</b>${s.section_deputy?` <span class="rqdel">${esc(s.section_deputy)}</span>`:""}</span>`
+        : s.section_deputy?`<span class="badge">부 <b>${esc(s.section_deputy)}</b></span>`:""}
       ${s.page?`<span class="badge">원문 p.${esc(s.page)}</span>`:""}
       ${s.restricted==="Y"?`<span class="badge warn">🔒 민감정보 포함 – 흐림 처리 (클릭 시 표시)</span>`:""}
     </div>
+    ${reqBar(s)}
     <div class="toc" id="toc"></div>
-    <div class="doc" id="doc">${render(s.content)}
+    <div class="doc" id="doc">${d ? render(d.content, d.flags) : render(s.content)}
       ${imgs.length?`<div class="figs">${imgs.map((n,k)=>`<figure><img data-gid="${esc((String(n).match(/[-\w]{25,}/)||[""])[0])}" src="${esc(imgSrc(n))}" alt="${esc(s.section_title)} 그림 ${k+1}" loading="lazy"><figcaption>원문 그림 ${k+1} · 클릭하여 확대</figcaption></figure>`).join("")}</div>`:""}
     </div>
     <div class="pager">${prev?`<button data-id="${esc(prev.id)}">← 이전<b>${esc(lab(prev))} ${esc(prev.section_title)}</b></button>`:"<span></span>"}
@@ -431,25 +542,94 @@ function showSection(id, terms){
   }
   window.scrollTo(0,0);
 }
-function showEdit(id){
+// mode: "req" = 수정요청(직원) / 그 밖 = 바로 편집(관리자급)
+function showEdit(id, mode){
   const s = BY[id]; if (!s) return;
+  const req = mode === "req";
+  const src = req && s.req && s.req.mine && !s.req.hidden ? s.req : s;
+  $("#reqBar") && ($("#reqBar").style.display = "none");
   $("#toc").innerHTML = "";
   $(".pager").style.display = "none";
-  $("#doc").innerHTML = `<form class="edForm" id="edForm">
-    <label>제목</label><input name="section_title" value="${esc(s.section_title)}">
-    <label>부 담당자 (쉼표로 구분)</label><input name="section_deputy" value="${esc(s.section_deputy)}">
-    <label>본문</label><textarea name="content" spellcheck="false">${esc(s.content)}</textarea>
+  const info = req
+    ? `<div class="reqInfo">수정요청은 <b>관리자급 승인 후</b> 반영됩니다. 승인 전까지 바뀐 부분은 모두에게 <b style="color:#1f5bd8">파란 글씨</b>로 보입니다.${src!==s?" <b>대기 중인 내 요청</b>을 고칩니다.":""}</div>`
+    : s.req ? `<div class="reqInfo"><b>${esc(s.req.requested_by)}</b>님의 수정요청이 대기 중입니다. 바로 편집해 저장하면 그 요청은 승인할 수 없게 되니(반려 필요) 요청을 먼저 확인하세요.</div>` : "";
+  $("#doc").innerHTML = `<form class="edForm" id="edForm">${info}
+    <label>제목</label><input name="section_title" value="${esc(src.section_title)}">
+    <label>부 담당자 (쉼표로 구분)</label><input name="section_deputy" value="${esc(src.section_deputy)}">
+    <label>본문</label><textarea name="content" spellcheck="false">${esc(src.content)}</textarea>
     <div class="edHelp">서식: <code>1)</code> 소제목 · <code>가)</code> 세부제목 · <code>◦</code> 항목 · <code>-</code> 하위 항목 · <code>※</code> 주의 · <code>| 칸 | 칸 |</code> 표(첫 줄 머리글, 칸 안 줄바꿈 &lt;br&gt;) · 사람 이름은 자동으로 굵게 표시됩니다.</div>
-    <div class="row"><button type="button" class="btn" id="edCancel">취소</button><button type="submit" class="btn pri" id="edSave">저장</button></div></form>`;
+    ${req?`<label>요청 사유 (선택)</label><input name="note" maxlength="300" value="${esc(src.note||"")}" placeholder="예: 담당자 변경, 연락처 수정">`:""}
+    <div class="row"><button type="button" class="btn" id="edCancel">취소</button><button type="submit" class="btn pri" id="edSave">${req?"수정요청 보내기":"저장"}</button></div></form>`;
   $("#edCancel").onclick = () => showSection(id);
   $("#edForm").onsubmit = async ev => {
     ev.preventDefault();
-    const f = ev.target, btn = $("#edSave"); btn.disabled = true; btn.textContent = "저장 중…";
+    const f = ev.target, btn = $("#edSave"), label = btn.textContent; btn.disabled = true; btn.textContent = req ? "보내는 중…" : "저장 중…";
+    const args = { id, base: s.updated_at || "", section_title: f.section_title.value.trim(), section_deputy: f.section_deputy.value.trim(), content: f.content.value.replace(/\r/g,"") };
     try{
-      const row = await be("guideSave", { id, base: s.updated_at || "", section_title: f.section_title.value.trim(), section_deputy: f.section_deputy.value.trim(), content: f.content.value.replace(/\r/g,"") });
-      Object.assign(s, row); setData(DB); showSection(id); toast("저장했습니다");
-    }catch(e){ btn.disabled = false; btn.textContent = "저장"; alertBox(e.message); }
+      if (req){
+        args.note = f.note.value.trim();
+        const r = await be("guideReq", args);
+        s.req = r.req; VIEW_ORIG[id] = false; setData(DB); showSection(id); toast("수정요청을 보냈습니다 – 관리자급 승인 후 반영됩니다");
+      } else {
+        const row = await be("guideSave", args);
+        Object.assign(s, row); setData(DB); showSection(id); toast("저장했습니다");
+      }
+    }catch(e){ btn.disabled = false; btn.textContent = label; alertBox(e.message); }
   };
+}
+// 승인 · 반려 · 철회
+function reqAction(act){
+  const s = BY[CUR_ID]; if (!s || !s.req) return;
+  if (act === "view"){ VIEW_ORIG[s.id] = !VIEW_ORIG[s.id]; showSection(s.id); return; }
+  const T = {approve:["수정요청 승인", `<b>${esc(s.req.requested_by)}</b>님의 요청 내용으로 「${esc(s.section_title)}」을(를) 바로 반영합니다.`, "확인 · 승인"],
+             reject:["수정요청 반려", `<b>${esc(s.req.requested_by)}</b>님의 요청을 반영하지 않고 닫습니다. 반려 사유를 적어 주면 기록에 남습니다.`, "반려"],
+             withdraw:["수정요청 철회", "내 수정요청을 거둬들입니다. 본문은 바뀌지 않습니다.", "철회"]}[act];
+  if (!T) return;
+  $("#decTitle").textContent = T[0]; $("#decText").innerHTML = T[1]; $("#decOk").textContent = T[2];
+  $("#decNote").value = ""; $("#decMsg").textContent = "";
+  $("#decNoteLab").textContent = act === "reject" ? "반려 사유 (선택)" : "메모 (선택)";
+  $("#decModal").classList.add("open");
+  $("#decOk").disabled = false;
+  $("#decOk").onclick = async () => {
+    const b = $("#decOk"); b.disabled = true; $("#decMsg").textContent = "처리 중…";
+    try{
+      const r = await be("guideReqDecide", {req_id: s.req.req_id, decision: act, note: $("#decNote").value.trim()});
+      if (r.row) Object.assign(s, r.row);
+      delete s.req; VIEW_ORIG[s.id] = false;
+      setData(DB); showSection(s.id); $("#decModal").classList.remove("open");
+      toast(act === "approve" ? "승인했습니다 – 본문에 반영되었습니다" : act === "reject" ? "반려했습니다" : "요청을 철회했습니다");
+    }catch(e){ b.disabled = false; $("#decMsg").textContent = e.message; }
+  };
+}
+function showReqList(){
+  const list = DB.filter(r => r.req);
+  $("#reqList").innerHTML = list.length ? list.map(r => `<button data-id="${esc(r.id)}">${esc(lab(r))} ${esc(r.section_title)}<small>${esc(r.chapter_no)}. ${esc(r.chapter_title)} · ${esc(r.req.requested_by)} · ${esc(r.req.requested_at)}${r.req.note?" · "+esc(r.req.note):""}</small></button>`).join("")
+    : `<p class="empty" style="padding:10px 0">대기 중인 수정요청이 없습니다.</p>`;
+  $("#reqModal").classList.add("open");
+}
+// 내보내기
+function openExport(){
+  const s = CUR_ID && BY[CUR_ID];
+  const opts = [["all","전체 매뉴얼",true], ["chapter", s ? `현재 장 (${s.chapter_no==="0"?"":s.chapter_no+". "}${s.chapter_title})` : "현재 장", !!s], ["section", s ? `현재 항목 (${lab(s)} ${s.section_title})` : "현재 항목", !!s]];
+  $("#exScope").innerHTML = opts.map((o,k)=>`<label class="${o[2]?"":"dis"}"><input type="radio" name="exScope" value="${o[0]}" ${o[2]?"":"disabled"} ${k===0?"checked":""}>${esc(o[1])}</label>`).join("");
+  $("#exMsg").textContent = ""; $("#exMsg").className = "";
+  $("#exModal").classList.add("open");
+}
+async function doExport(fmt){
+  const scope = (document.querySelector('input[name="exScope"]:checked')||{}).value || "all";
+  const bs = document.querySelectorAll("#exModal [data-fmt]"); bs.forEach(b => b.disabled = true);
+  const name = {xlsx:"엑셀", pdf:"PDF", hwpx:"한글(HWPX)"}[fmt];
+  $("#exMsg").className = ""; $("#exMsg").textContent = name + " 파일을 만드는 중입니다… " + (fmt === "xlsx" ? "(10초 내외)" : "(전체는 30초 정도 걸립니다)");
+  try{
+    const r = await be("guideExport", {format: fmt, scope, id: CUR_ID || ""});
+    const bin = atob(r.b64), u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([u8], {type: r.mime}));
+    const a = document.createElement("a"); a.href = url; a.download = r.name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    $("#exMsg").textContent = r.name + " 내려받기를 시작했습니다. (" + r.count + "개 항목)";
+  }catch(e){ $("#exMsg").className = "msgErr"; $("#exMsg").textContent = "파일 만들기 실패: " + e.message; }
+  finally{ bs.forEach(b => b.disabled = false); }
 }
 function alertBox(m){ toast(m); const d=document.createElement("div"); d.className="note"; d.textContent=m; const f=$("#edForm"); if (f) f.prepend(d); }
 function highlight(root, terms){
@@ -508,6 +688,9 @@ function go(id, terms){ document.body.classList.remove("navOpen"); const h = "#/
 function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("on"); clearTimeout(toast._); toast._=setTimeout(()=>t.classList.remove("on"),1800); }
 
 document.addEventListener("click", e => {
+  const er = e.target.closest("[data-edit-req]"); if (er){ showEdit(er.dataset.editReq, "req"); return; }
+  const rq = e.target.closest("[data-rq]"); if (rq){ reqAction(rq.dataset.rq); return; }
+  if (e.target.closest("#reqList [data-id]")) $("#reqModal").classList.remove("open");
   const ed = e.target.closest("[data-edit]"); if (ed){ showEdit(ed.dataset.edit); return; }
   const el = e.target.closest("[data-id],[data-home],.chHead,[data-jump],code.path,.secret,.figs img");
   if (!el) return;
@@ -533,6 +716,12 @@ document.addEventListener("keydown", e => {
 $("#revealBtn").onclick = () => { const on=document.body.classList.toggle("reveal"); $("#revealBtn").classList.toggle("on",on); toast(on?"민감정보 표시":"민감정보 가림"); };
 $("#setBtn").onclick = () => { $("#srcNow").textContent=SOURCE; $("#sheetLinks").innerHTML = (META.sheetUrl?`<a href="${esc(META.sheetUrl)}" target="_blank">가이드라인_DB 시트 열기</a>`:"") + (META.privateUrl?` · <a href="${esc(META.privateUrl)}" target="_blank">비공개 시트 열기</a>`:""); $("#setModal").classList.add("open"); };
 $("#closeSet").onclick = () => $("#setModal").classList.remove("open");
+$("#exBtn").onclick = openExport;
+$("#exClose").onclick = () => $("#exModal").classList.remove("open");
+document.querySelectorAll("#exModal [data-fmt]").forEach(b => b.onclick = () => doExport(b.dataset.fmt));
+$("#reqBtn").onclick = showReqList;
+$("#reqClose").onclick = () => $("#reqModal").classList.remove("open");
+$("#decCancel").onclick = () => $("#decModal").classList.remove("open");
 $("#csvBtn").onclick = () => { const b=new Blob([toCSV(DB)],{type:"text/csv;charset=utf-8"}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="guideline_db.csv"; a.click(); };
 window.addEventListener("hashchange", route);
 $("#ver").textContent = "(" + new Date().toLocaleDateString("ko-KR",{year:"numeric",month:"2-digit",day:"2-digit"}).replace(/\s/g,"").replace(/\.$/,"") + ")";
