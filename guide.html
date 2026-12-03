@@ -387,17 +387,11 @@ function drawNav(activeId){
   $("#nav").innerHTML = navHTML(activeId);
   const a = $("#nav .sec.active"); if (a) a.scrollIntoView({block:"nearest"});
 }
-// 첫 화면 안내 상자: 줄바꿈 유지, 1) 2) 줄은 들여쓰기, 빈 줄은 간격
-function noteHTML(c){
-  return String(c||"").replace(/\r/g,"").split("\n").map(l => { const t = l.trim();
-    return !t ? '<div class="ngap"></div>' : `<div class="${/^\d+\)/.test(t)?"nl ni":"nl"}">${esc(t)}</div>`; }).join("");
-}
 function showHome(){
   CUR_ID = null;
   drawNav(null);
   const total = DB.length;
   $("#main").innerHTML = `<div class="hero"><h1>대영 업무매뉴얼</h1><p>㈜대영엔지니어링 환경사업부 · ${CH.length}개 장 / ${total}개 항목</p></div>
-    ${BY["0-공통"]?`<div class="note">${noteHTML(BY["0-공통"].content)}</div>`:""}
     <div class="cards">${CH.filter(c=>c.no!=="0").map(c=>`<div class="card"><h3><span class="chNo">${esc(c.no)}</span>${esc(c.title)}</h3>
       <div class="own">${c.owner?"정 : "+esc(c.owner)+" · ":""}${c.secs.length}개 항목</div>
       <ul>${c.secs.map(s=>`<li><button data-id="${esc(s.id)}">${esc(lab(s))} ${esc(s.section_title)}</button></li>`).join("")}</ul></div>`).join("")}</div>
