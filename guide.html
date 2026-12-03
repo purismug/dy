@@ -211,6 +211,25 @@ mark.cur{outline:2px solid #e0a800}
 .exBtns .btn:disabled{opacity:.5;cursor:wait}
 .msgErr{color:var(--warn)}
 @media print{header,nav,.pager,.toc{display:none}main{padding:0}.doc{border:0}}
+/* DY knowledge portal — presentation only; no external assets */
+:root{--bg:#f3f6fa;--brand:#142e4c;--brand2:#087f8c;--accent:#e9f5f5;--side:272px}
+header{background:#fff;color:var(--brand);height:72px;padding:0 28px;border-bottom:1px solid var(--line);box-shadow:none}
+.logo{padding-left:44px;position:relative}.logo:before{content:'DY';position:absolute;left:0;top:0;width:34px;height:34px;background:var(--brand);color:white;display:grid;place-items:center;border-radius:10px;font-size:13px;font-weight:800}
+.logo:after{content:'KNOWLEDGE PORTAL';font-size:9px;letter-spacing:1.7px;color:var(--ink3);margin-top:5px}.logo small{font-size:10px;color:var(--ink3)}
+#q{background:#f1f4f8;color:var(--ink);border:1px solid #e5eaf0;border-radius:10px;height:42px}#q::placeholder{color:#65758a}.searchWrap svg{color:#65758a;top:12px}.kbd{background:#e4eaf1;color:#52657a;top:11px}
+.searchWrap svg{stroke:currentColor}.hbtn{background:#f0f4f8;color:var(--brand);border:1px solid #e1e7ee}.hbtn:hover{background:#e4edf4}
+.wrap{min-height:calc(100vh - 72px)}nav{top:72px;height:calc(100vh - 72px);background:#fbfcfe;padding-top:22px}
+nav:before{content:'업무 매뉴얼 목차';display:block;padding:0 18px 16px;font-size:11px;font-weight:800;letter-spacing:1px;color:#64768c}.ch{border:0;margin:3px 10px}.chHead{padding:11px 8px;border-radius:8px}.chNo{background:#eaf0f7;color:#46607e}.sec{padding-left:36px;border-radius:6px}.chOwner{font-size:11px}
+main{max-width:1560px;padding:32px 36px 72px;width:100%}.hero{position:relative;overflow:hidden;background:linear-gradient(115deg,#142d4a,#155465);border-radius:20px;color:white;padding:38px 36px;margin-bottom:28px;isolation:isolate}.hero:after{content:'';position:absolute;width:260px;height:260px;border:45px solid #ffffff09;border-radius:50%;right:-55px;top:-60px;z-index:-1}.hero h1{font-size:32px;letter-spacing:-1px;margin:12px 0}.hero p{color:#d4e7ed;line-height:1.7}.eyebrow{font-size:10px;letter-spacing:2px;font-weight:700;color:#8ed4d6}.heroFoot{display:flex;gap:20px;align-items:center;margin-top:24px;flex-wrap:wrap}.heroAction{border:0;background:white;border-radius:8px;padding:11px 17px;color:var(--brand);font-weight:700;font-size:13px}.heroStats{font-size:12px;color:#d4e7ed}.heroStats b{color:white;font-size:17px;margin:0 4px}
+.portalTitle{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:25px 0 14px}.portalTitle h2{font-size:19px;margin:0;letter-spacing:-.5px}.portalTitle span{font-size:12px;color:var(--ink3)}
+.cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{border-radius:14px;padding:20px;background:white;box-shadow:0 3px 12px #19345304;border-color:#e3e9f0;min-width:0;transition:transform .15s,box-shadow .15s}.card:hover{transform:translateY(-3px);box-shadow:0 10px 24px #1934530c}.cardTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.fieldIcon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--tone-bg);color:var(--tone)}.fieldIcon svg{width:23px;height:23px}.cardCount{font-size:11px;color:#66768a;background:#f4f7fa;border-radius:20px;padding:4px 8px}.card h3{font-size:16px;line-height:1.5;margin:0 0 6px}.card .own{min-height:18px;margin-bottom:14px}.card ul{border-top:1px solid #edf1f5;padding-top:9px}.card li{margin:0}.card li button{width:100%;padding:7px 16px 7px 0;position:relative;font-size:12.5px;line-height:1.55;overflow-wrap:anywhere}.card li button:after{content:'›';position:absolute;right:0;color:#8a9bae}.cardMore{width:100%;border:0;border-top:1px solid #edf1f5;background:none;color:var(--brand2);text-align:left;padding:12px 0 0;margin-top:8px;font-size:12px;font-weight:700}
+.portalBottom{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;margin-top:8px}.portalPanel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px}.portalPanel h2{font-size:16px;margin:0 0 12px}.recentItem{display:flex;align-items:center;gap:12px;width:100%;border:0;border-top:1px solid #edf1f5;background:none;text-align:left;padding:12px 0;color:var(--ink)}.recentItem span{flex:1;min-width:0;font-size:13px;overflow-wrap:anywhere}.recentItem small{display:block;color:var(--ink3);font-size:11px;margin-top:4px}.recentItem time{font-size:11px;color:var(--ink3);white-space:nowrap}.quickLink{display:flex;justify-content:space-between;width:100%;border:1px solid #e6edf3;background:#f8fafc;padding:13px;border-radius:9px;margin-top:8px;color:var(--brand);font-size:13px;text-align:left}.quickLink:hover,.recentItem:hover{background:var(--accent)}
+.doc{padding:30px 34px;border-radius:14px;box-shadow:0 4px 18px #19345304;line-height:1.9}.doc h4{border:0;border-left:4px solid #0c8f99;padding:12px 16px;border-radius:0 8px 8px 0;margin-top:32px;scroll-margin-top:92px}.doc h5{display:block;border:0;color:var(--brand);margin-top:24px}.ln.note2{background:#fff8ee;border-left:3px solid #d7a15b;border-radius:4px;padding:10px 14px;text-indent:0;margin:12px 0}.tbl{border-radius:8px}th{background:#edf3f8;color:var(--brand)}tbody tr:nth-child(even){background:#f8fafc}.secHead h1{font-size:27px}.toc button{border-radius:20px;padding:7px 13px}.badge{padding:6px 12px}.res{border-radius:12px;padding:18px 20px}button:focus-visible,a:focus-visible{outline:3px solid #12a5b4;outline-offset:3px}#menuBtn{color:var(--brand)}
+@media(min-width:861px) and (max-width:1180px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.portalBottom{grid-template-columns:1fr}main{padding:24px}.logo small{display:none}header{padding:0 18px}}
+@media(max-width:860px){header{height:auto;padding:12px;gap:9px}.wrap{min-height:calc(100vh - var(--hh,100px))}nav{top:var(--hh,100px);height:calc(100dvh - var(--hh,100px))}.logo{padding-left:39px}.logo b{font-size:14px}.logo small{display:none}.logo:before{width:30px;height:30px}.logo:after{font-size:8px;margin-top:4px}.hbtn{padding:0 9px}main{padding:18px 14px 50px}.hero{padding:26px 22px;border-radius:14px;margin-bottom:22px}.hero h1{font-size:25px}.hero p{font-size:13px}.heroFoot{gap:14px;margin-top:20px}.heroStats{font-size:11px}.heroStats b{font-size:15px}.portalTitle h2{font-size:17px}.portalTitle span{font-size:11px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:15px}.card h3{font-size:14px}.card .own{font-size:11px}.cardTop{margin-bottom:12px}.fieldIcon{width:36px;height:36px}.portalBottom{grid-template-columns:1fr;gap:12px}.portalPanel{padding:16px}.doc{padding:18px 15px}.secHead h1{font-size:21px}.doc h4{scroll-margin-top:135px}.recentItem time{font-size:10px}}
+@media(max-width:480px){.cards{grid-template-columns:1fr}.card li button{font-size:13px}.heroStats{width:100%}.portalTitle{align-items:center}.portalTitle span{max-width:105px;text-align:right}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
+@media print{.hero{background:white;color:#142e4c;padding:0}.hero p{color:#4a5868}.hero:after,.heroAction{display:none}.card{break-inside:avoid;box-shadow:none}.doc{box-shadow:none;padding:0}.doc h4{scroll-margin:0}}
 </style>
 </head>
 <body>
@@ -218,7 +237,7 @@ mark.cur{outline:2px solid #e0a800}
   <button id="menuBtn" aria-label="목차">☰</button>
   <div class="logo" id="homeBtn"><b>대영 업무매뉴얼 <small id="ver"></small></b></div>
   <div class="searchWrap">
-    <input id="q" type="search" placeholder="검색 (예: 지출결의서, 최신애, 실적보고, 프린터)" autocomplete="off">
+    <input id="q" type="search" aria-label="업무 매뉴얼 통합검색" placeholder="업무명, 절차, 서식으로 검색" autocomplete="off">
     <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
     <span class="kbd hideM">/</span>
   </div>
@@ -391,10 +410,17 @@ function showHome(){
   CUR_ID = null;
   drawNav(null);
   const total = DB.length;
-  $("#main").innerHTML = `<div class="hero"><h1>대영 업무매뉴얼</h1><p>㈜대영엔지니어링 환경사업부 · ${CH.length}개 장 / ${total}개 항목</p></div>
-    <div class="cards">${CH.filter(c=>c.no!=="0").map(c=>`<div class="card"><h3><span class="chNo">${esc(c.no)}</span>${esc(c.title)}</h3>
-      <div class="own">${c.owner?"정 : "+esc(c.owner)+" · ":""}${c.secs.length}개 항목</div>
-      <ul>${c.secs.map(s=>`<li><button data-id="${esc(s.id)}">${esc(lab(s))} ${esc(s.section_title)}</button></li>`).join("")}</ul></div>`).join("")}</div>
+  const chapters = CH.filter(c=>c.no!=="0");
+  const recent = DB.filter(s=>s.updated_at).slice().sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at))).slice(0,4);
+  const shortcuts = DB.filter(s=>s.chapter_no==="0").slice(0,4);
+  const paths = ['M12 3 3 8l9 5 9-5-9-5ZM3 12l9 5 9-5M3 16l9 5 9-5','M4 5h16v14H4zM8 3v4m8-4v4M8 11h8m-8 4h5','M9 3h6v4H9zM5 5H3v16h18V5h-2M7 12l3 3 7-6','M3 20h18M6 16V9m6 7V4m6 12v-5','M12 3 3 7v5c0 5 9 9 9 9s9-4 9-9V7l-9-4Zm-4 9 3 3 5-6','M4 4h6l2 3h8v13H4zM8 12h8m-8 4h5'];
+  const tones = [['#087f8c','#e5f4f4'],['#5265a8','#edf0fb'],['#b07826','#fff4df'],['#347a68','#e8f5ee'],['#92638e','#f5edf5'],['#446b9b','#eaf1fa']];
+  $("#main").innerHTML = `<div class="hero"><div class="eyebrow">DAEYOUNG KNOWLEDGE PORTAL</div><h1>대영 업무매뉴얼</h1><p>업무의 표준화, 경험의 공유, 기술력의 축적<br>필요한 업무 지식과 절차를 한곳에서 찾아보세요.</p><div class="heroFoot"><button class="heroAction" data-search>업무 매뉴얼 검색하기 ↗</button><span class="heroStats">업무 분야 <b>${chapters.length}</b> · 매뉴얼 <b>${total}</b></span></div></div>
+    <div class="portalTitle"><h2>업무 분야별 매뉴얼</h2><span>㈜대영엔지니어링 환경사업부</span></div>
+    <div class="cards">${chapters.map((c,i)=>`<div class="card" style="--tone:${tones[i%6][0]};--tone-bg:${tones[i%6][1]}"><div class="cardTop"><span class="fieldIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[i%6]}"/></svg></span><span class="cardCount">${c.secs.length}개 항목</span></div><h3>${esc(c.title)}</h3>
+      <div class="own">${c.owner?"담당 · "+esc(c.owner):"업무절차 · 관련 안내"}</div>
+      <ul>${c.secs.slice(0,3).map(s=>`<li><button data-id="${esc(s.id)}">${esc(lab(s))} ${esc(s.section_title)}</button></li>`).join("")}</ul><button class="cardMore" data-chapter="${esc(c.no)}">${c.secs.length>3?`전체 ${c.secs.length}개 항목 보기`:'분야 목차 보기'} →</button></div>`).join("")}</div>
+    <div class="portalBottom"><section class="portalPanel"><h2>최근 업데이트</h2>${recent.length?recent.map(s=>`<button class="recentItem" data-id="${esc(s.id)}"><span>${esc(s.section_title)}<small>${esc(s.chapter_title)}</small></span><time>${esc(String(s.updated_at).slice(0,10))}</time></button>`).join(""):'<p class="empty">등록된 수정 이력이 없습니다.</p>'}</section><section class="portalPanel"><h2>주요 업무 바로가기</h2>${shortcuts.map(s=>`<button class="quickLink" data-id="${esc(s.id)}">${esc(s.section_title)}<span aria-hidden="true">↗</span></button>`).join("")}<button class="quickLink" data-search>매뉴얼 통합검색<span aria-hidden="true">↗</span></button><button class="quickLink" data-export>매뉴얼 내보내기<span aria-hidden="true">↓</span></button></section></div>
     <div class="src">데이터: ${esc(SOURCE)} · 검색창에 <b>/</b> 키로 바로 이동</div>`;
   window.scrollTo(0,0);
 }
@@ -534,6 +560,15 @@ function go(id, terms){ document.body.classList.remove("navOpen"); const h = "#/
 function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("on"); clearTimeout(toast._); toast._=setTimeout(()=>t.classList.remove("on"),1800); }
 
 document.addEventListener("click", e => {
+  if(e.target.closest('[data-search]')){ $("#q").focus(); return; }
+  if(e.target.closest('[data-export]')){ openExport(); return; }
+  const chapter=e.target.closest('[data-chapter]');
+  if(chapter){
+    const c=CH.find(c=>c.no===chapter.dataset.chapter); if(!c)return;
+    if(c.secs[0])go(c.secs[0].id);
+    if(window.innerWidth<=860)document.body.classList.add('navOpen');
+    return;
+  }
   const ed = e.target.closest("[data-edit]"); if (ed){ showEdit(ed.dataset.edit); return; }
   const el = e.target.closest("[data-id],[data-home],.chHead,[data-jump],code.path,.figs img");
   if (!el) return;
