@@ -269,8 +269,8 @@ main{max-width:1560px;padding:32px 36px 72px;width:100%}.hero{position:relative;
 </div></div>
 <div id="zoom"><img alt=""></div>
 <div id="toast"></div>
-<link rel="stylesheet" href="manual-workspace.css">
-<script src="manual-workspace.js"></script>
+<link rel="stylesheet" href="manual-workspace.css?v=128">
+<script src="manual-workspace.js?v=128"></script>
 
 <script>
 const BE_URL = "https://script.google.com/macros/s/AKfycbzLgDoa1MqM2Ik5d0Sk1nDEzVy8833WPJjh0at9KjV3DJDPsKfvJ1kW_TWYFYZGZbC2/exec";
@@ -324,7 +324,8 @@ async function loadData(){
     setData(r.rows || []);
     $("#ver").textContent = META.edition ? META.edition.replace(/^(....)(..)(..)$/, "($1. $2. $3.)") : "";
     SOURCE = "구글 시트 (" + (META.updated || "최신") + ")";
-    route();
+    if ($("#q").value.trim()) search($("#q").value);
+    else route();
     return true;
   } catch(e) {
     needLogin(e.code === "TOKEN" ? "로그인 시간이 지났거나 로그인 전입니다. DY시스템에서 다시 로그인해 주세요." : e.message);
@@ -437,7 +438,7 @@ function showHome(){
       select.append(group);
     });
     select.onchange = () => { if (select.value) { mwNoteMode = true; go(select.value); } };
-    const button = mwButton('나만의 매뉴얼', () => {select.hidden = !select.hidden; if (!select.hidden) select.focus();},'heroAction');
+    const button = mwButton('나만의 매뉴얼 모드', () => {select.hidden = !select.hidden; if (!select.hidden) select.focus();},'heroAction');
     tools.append(button,select);
   }
   window.scrollTo(0,0);
@@ -454,7 +455,7 @@ function showSection(id, terms){
     <div class="crumb"><button data-home>홈</button> › ${esc(s.chapter_no)}. ${esc(s.chapter_title)}</div>
     <div class="secHead"><h1>${esc(lab(s))} ${esc(s.section_title)}</h1>
       <div class="editBar"><span class="upd">최종 수정 <b>${esc(s.updated_at||"-")}</b>${s.updated_by?` · <b>${esc(s.updated_by)}</b>`:""}</span>
-        ${META.employee ? '<button type="button" class="editBtn" id="personalManual" aria-pressed="false">나만의 매뉴얼</button>' : ""} ${btn}</div></div>
+        ${META.employee ? '<button type="button" class="editBtn" id="personalManual" aria-pressed="false">나만의 매뉴얼 모드</button>' : ""} ${btn}</div></div>
     <div class="meta">
       ${s.chapter_owner?`<span class="badge">정 <b>${esc(s.chapter_owner)}</b></span>`:""}
       ${s.section_deputy?`<span class="badge">부 <b>${esc(s.section_deputy)}</b></span>`:""}
@@ -542,6 +543,7 @@ function highlight(root, terms){
 
 /* ---------- search ---------- */
 function search(q){
+  if (!DB.length) return;
   const terms = q.trim().split(/\s+/).filter(Boolean);
   if (!terms.length) return route();
   const low = terms.map(t=>t.toLowerCase());
@@ -626,7 +628,24 @@ function setHH(){ document.documentElement.style.setProperty("--hh", document.qu
 setHH(); window.addEventListener("resize", setHH);
 $("#main").addEventListener("click", e => { if (document.body.classList.contains("navOpen")){ e.stopPropagation(); e.preventDefault(); document.body.classList.remove("navOpen"); } }, true);
 if (new URLSearchParams(location.search).get("view") === "directory") setupDirectory();
-else loadData();
+else {
+  if (auth()) {
+    // Only the public category names appear before the authenticated data arrives.
+    const headings = ["사무일반","프로젝트 관리 일반","계약⋅비용⋅예산 관리","업면허 관리","인력⋅교육 관리","IT 관리"];
+    $("#main").innerHTML = '<div class="hero"><h1>대영 업무매뉴얼</h1><button class="heroAction" data-search>업무 매뉴얼 검색하기 ↗</button></div><div class="portalTitle"><h2>업무 분야별 매뉴얼</h2></div><div class="cards">'+headings.map(title=>'<div class="card"><h3>'+title+'</h3></div>').join("")+'</div>';
+  }
+  loadData();
+}
+if (window.parent !== window) {
+  const back = document.querySelector('header a[href="./"]');
+  back.onclick = event => {event.preventDefault(); parent.postMessage("dy-guide-close",location.origin);};
+  const other = document.querySelector('.directory-head a');
+  if (other) other.onclick = event => {event.preventDefault();parent.postMessage("dy-guide-manual",location.origin);};
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Escape" && !event.defaultPrevented && !document.querySelector('.modal.open,.mw-balloon,.edForm') && !event.target.matches("input,textarea,select"))
+      parent.postMessage("dy-guide-close",location.origin);
+  });
+}
 </script>
 </body>
 </html>

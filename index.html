@@ -266,7 +266,8 @@
       + 'if(pr&&pr.parentNode){pr.parentNode.insertBefore(d,pr.nextSibling);}else{document.body.appendChild(d);}'
       + 'document.addEventListener("click",function(e){if(!d.contains(e.target))d.open=false;});'
       + 'd.onkeydown=function(e){if(e.key==="Escape"){d.open=false;d.firstChild.focus();}};'
-      + '})();<\/script>';
+      + '})();<\/script>'
+      + '<script src="manual-launch.js?v=128"><\/script>';
     page = page.lastIndexOf('</body>') >= 0
       ? page.slice(0, page.lastIndexOf('</body>')) + guideInject + page.slice(page.lastIndexOf('</body>'))
       : page + guideInject;
