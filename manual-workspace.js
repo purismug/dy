@@ -16,36 +16,56 @@ function setupDirectory() {
   document.body.classList.add('directory-mode');
   document.querySelector('.logo b').textContent = '직원 주소록';
   const main = document.querySelector('#main');
-  main.innerHTML = '<div class="directory-head"><a href="guide.html">매뉴얼</a><h1>직원 주소록</h1></div><form class="directory-form"><label for="employeeQuery">이름, 연락처, 이메일 또는 주소</label><div><input id="employeeQuery" type="search" maxlength="120" autocomplete="off" required><button class="btn pri">검색</button></div></form><p class="directory-status" role="status"></p><div class="directory-results"></div>';
+  main.innerHTML = '<div class="directory-head"><a href="guide.html">매뉴얼</a><h1>직원 주소록</h1></div><form class="directory-form"><label for="employeeQuery">이름, 연락처, 이메일 또는 주소</label><div><input id="employeeQuery" type="search" maxlength="120" autocomplete="off"><button class="btn pri">검색</button></div></form><p class="directory-status" role="status"></p><div class="directory-results"><table><thead><tr><th scope="col">이름</th><th scope="col">연락처</th><th scope="col">이메일</th><th scope="col">주소</th></tr></thead><tbody></tbody></table></div>';
   const form = main.querySelector('form'), query = form.querySelector('input');
-  const status = main.querySelector('[role=status]'), results = main.querySelector('.directory-results');
-  let generation = 0;
-  const clear = () => { generation++; results.replaceChildren(); status.textContent = ''; };
-  query.oninput = clear;
-  window.addEventListener('pagehide', () => { clear(); query.value=''; });
-  form.onsubmit = async event => {
-    event.preventDefault();
+  const status = main.querySelector('[role=status]'), body = main.querySelector('tbody');
+  const normalize = text => mwNormalized(text).toLowerCase().replace(/[\s()\-]/g,'');
+  let rows = [], generation = 0;
+  function renderRows() {
+    const words = query.value.split(/\s+/).map(normalize).filter(Boolean);
+    let count = 0;
+    for (const row of rows) {
+      row.element.hidden = !words.every(word => row.values.some(v => v.includes(word)));
+      if (!row.element.hidden) count++;
+    }
+    status.textContent = count ? count+'명' : '검색 결과가 없습니다.';
+  }
+  function clear() {
+    generation++;
+    rows = [];
+    body.replaceChildren();
+    query.value = '';
+    status.textContent = '';
+  }
+  async function load() {
     clear();
-    if (!query.value.trim()) return;
-    const request = generation;
-    status.textContent = '검색 중…';
+    const ticket = generation;
+    const user = auth();
+    if (!user) { needLogin('직원 주소록은 DY 시스템에 로그인한 뒤 이용할 수 있습니다.'); return; }
+    status.textContent = '직원 목록을 확인하는 중…';
     try {
-      const rows = await be('guideContacts', {query:query.value.trim()});
-      if (request !== generation) return;
-      status.textContent = rows.length ? rows.length+'명' : '검색 결과가 없습니다.';
-      for (const row of rows) {
-        const article = mwNode('article'), dl = mwNode('dl');
-        article.append(mwNode('h2',row.name));
-        for (const [label,k] of [['연락처','phone'],['이메일','email'],['주소','address']]) {
-          dl.append(mwNode('dt',label),mwNode('dd',row[k] || '미등록'));
-        }
-        article.append(dl); results.append(article);
-      }
-    } catch (e) { if (request === generation) status.textContent = e.message; }
-  };
-  document.querySelector('#homeBtn').onclick = () => {clear(); query.focus();};
-  if (!auth()) { needLogin('직원 주소록은 DY 시스템에 로그인한 뒤 이용할 수 있습니다.'); return; }
-  query.focus();
+      const data = await be('guideContacts', {list:true});
+      if (ticket !== generation || auth()?.token !== user.token) return;
+      rows = data.map(record => {
+        const element = mwNode('tr');
+        const values = ['name','phone','email','address'].map(key => record[key] || '');
+        values.forEach(value => element.append(mwNode('td', value || '미등록')));
+        body.append(element);
+        return {element,values:values.map(normalize)};
+      });
+      renderRows();
+    } catch (e) {
+      if (ticket !== generation) return;
+      status.textContent = e.message+' ';
+      status.append(mwButton('다시 시도',load));
+    }
+  }
+  form.onsubmit = event => { event.preventDefault(); if (rows.length) renderRows(); };
+  query.oninput = () => { if (rows.length) renderRows(); };
+  document.querySelector('#homeBtn').onclick = () => {query.value=''; if(rows.length)renderRows(); query.focus();};
+  window.addEventListener('pagehide', clear);
+  window.addEventListener('pageshow', event => { if(event.persisted)load(); });
+  load();
 }
 let mwNoteMode = false;
 function mwNormalized(text) {return String(text || '').normalize('NFKC').replace(/\s+/g,' ').trim();}
@@ -61,7 +81,7 @@ function setupManualNotes(section) {
   const toggle = document.querySelector('#personalManual'), doc = document.querySelector('#doc');
   const tray = mwNode('aside',undefined,'mw-tools');
   tray.hidden = true;
-  tray.setAttribute('aria-label','나만의 매뉴얼');
+  tray.setAttribute('aria-label','나만의 매뉴얼 모드');
   doc.before(tray);
   const message = mwNode('span','', 'mw-status');
   message.setAttribute('role','status');
