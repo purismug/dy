@@ -269,9 +269,10 @@ main{max-width:1560px;padding:32px 36px 72px;width:100%}.hero{position:relative;
 </div></div>
 <div id="zoom"><img alt=""></div>
 <div id="toast"></div>
+<link rel="stylesheet" href="manual-workspace.css">
+<script src="manual-workspace.js"></script>
 
 <script>
-const VERSION = "2026. 11.";
 const BE_URL = "https://script.google.com/macros/s/AKfycbzLgDoa1MqM2Ik5d0Sk1nDEzVy8833WPJjh0at9KjV3DJDPsKfvJ1kW_TWYFYZGZbC2/exec";
 const AUTH_KEY = "dy.auth.v2";              // DY시스템 입구(index.html)가 저장한 로그인 토큰을 그대로 사용
 const LEGACY_CACHE_KEY = "dyguide.cache.v2";
@@ -312,7 +313,7 @@ function toCSV(rows){
 function needLogin(msg){
   $("#main").innerHTML = `<div class="hero"><h1>대영 업무매뉴얼</h1><p>${esc(msg||"DY시스템 로그인이 필요합니다.")}</p></div>
     <div class="row" style="justify-content:flex-start"><a class="btn pri" style="display:inline-flex;align-items:center;text-decoration:none" href="./">DY시스템에서 로그인</a></div>
-    <p class="src">로그인 후 DY시스템 화면의 <b>📘 대영 업무매뉴얼</b> 버튼을 누르면 이 화면으로 돌아옵니다.</p>`;
+    <p class="src">로그인 후 DY시스템 화면의 <b>매뉴얼 및 주소록 → 매뉴얼</b> 버튼을 누르면 이 화면으로 돌아옵니다.</p>`;
 }
 async function loadData(){
   // 이전 화면의 저장본은 사용하지 않고 서버에서 최신 내용을 읽습니다.
@@ -321,6 +322,7 @@ async function loadData(){
     const r = await be("guide");
     META = r.meta || {};
     setData(r.rows || []);
+    $("#ver").textContent = META.edition ? META.edition.replace(/^(....)(..)(..)$/, "($1. $2. $3.)") : "";
     SOURCE = "구글 시트 (" + (META.updated || "최신") + ")";
     route();
     return true;
@@ -422,6 +424,22 @@ function showHome(){
       <ul>${c.secs.slice(0,3).map(s=>`<li><button data-id="${esc(s.id)}">${esc(lab(s))} ${esc(s.section_title)}</button></li>`).join("")}</ul><button class="cardMore" data-chapter="${esc(c.no)}">${c.secs.length>3?`전체 ${c.secs.length}개 항목 보기`:'분야 목차 보기'} →</button></div>`).join("")}</div>
     <div class="portalBottom"><section class="portalPanel"><h2>최근 업데이트</h2>${recent.length?recent.map(s=>`<button class="recentItem" data-id="${esc(s.id)}"><span>${esc(s.section_title)}<small>${esc(s.chapter_title)}</small></span><time>${esc(String(s.updated_at).slice(0,10))}</time></button>`).join(""):'<p class="empty">등록된 수정 이력이 없습니다.</p>'}</section><section class="portalPanel"><h2>주요 업무 바로가기</h2>${shortcuts.map(s=>`<button class="quickLink" data-id="${esc(s.id)}">${esc(s.section_title)}<span aria-hidden="true">↗</span></button>`).join("")}<button class="quickLink" data-search>매뉴얼 통합검색<span aria-hidden="true">↗</span></button><button class="quickLink" data-export>매뉴얼 내보내기<span aria-hidden="true">↓</span></button></section></div>
     <div class="src">데이터: ${esc(SOURCE)} · 검색창에 <b>/</b> 키로 바로 이동</div>`;
+  if (META.employee) {
+    const tools = document.querySelector('.heroFoot');
+    const select = document.createElement('select');
+    select.hidden = true;
+    select.setAttribute('aria-label','메모를 볼 조항');
+    select.append(new Option('조항을 선택하세요',''));
+    CH.forEach(ch => {
+      const group = document.createElement('optgroup');
+      group.label = ch.title;
+      ch.secs.forEach(s => group.append(new Option(lab(s)+' '+s.section_title,s.id)));
+      select.append(group);
+    });
+    select.onchange = () => { if (select.value) { mwNoteMode = true; go(select.value); } };
+    const button = mwButton('나만의 매뉴얼', () => {select.hidden = !select.hidden; if (!select.hidden) select.focus();},'heroAction');
+    tools.append(button,select);
+  }
   window.scrollTo(0,0);
 }
 let CUR_ID = null;
@@ -436,7 +454,7 @@ function showSection(id, terms){
     <div class="crumb"><button data-home>홈</button> › ${esc(s.chapter_no)}. ${esc(s.chapter_title)}</div>
     <div class="secHead"><h1>${esc(lab(s))} ${esc(s.section_title)}</h1>
       <div class="editBar"><span class="upd">최종 수정 <b>${esc(s.updated_at||"-")}</b>${s.updated_by?` · <b>${esc(s.updated_by)}</b>`:""}</span>
-        ${btn}</div></div>
+        ${META.employee ? '<button type="button" class="editBtn" id="personalManual" aria-pressed="false">나만의 매뉴얼</button>' : ""} ${btn}</div></div>
     <div class="meta">
       ${s.chapter_owner?`<span class="badge">정 <b>${esc(s.chapter_owner)}</b></span>`:""}
       ${s.section_deputy?`<span class="badge">부 <b>${esc(s.section_deputy)}</b></span>`:""}
@@ -448,6 +466,7 @@ function showSection(id, terms){
     </div>
     <div class="pager">${prev?`<button data-id="${esc(prev.id)}">← 이전<b>${esc(lab(prev))} ${esc(prev.section_title)}</b></button>`:"<span></span>"}
       ${next?`<button class="nx" data-id="${esc(next.id)}">다음 →<b>${esc(lab(next))} ${esc(next.section_title)}</b></button>`:""}</div>`;
+  if (META.employee) setupManualNotes(s);
   const hs = [...document.querySelectorAll("#doc h4")];
   $("#toc").innerHTML = hs.length>1 ? hs.map(h=>`<button data-jump="${h.id}">${esc(h.dataset.toc.length>28?h.dataset.toc.slice(0,28)+"…":h.dataset.toc)}</button>`).join("") : "";
   if (terms && terms.length){
@@ -459,6 +478,11 @@ function showSection(id, terms){
 function showEdit(id){
   const s = BY[id]; if (!s) return;
   if (!META.canEdit) return;
+  const toggle = $("#personalManual");
+  if (toggle) {
+    if (toggle.getAttribute('aria-pressed') === 'true') toggle.click();
+    toggle.hidden = true;
+  }
   const src = s;
   $("#toc").innerHTML = "";
   $(".pager").style.display = "none";
@@ -597,11 +621,12 @@ $("#exClose").onclick = () => $("#exModal").classList.remove("open");
 document.querySelectorAll("#exModal [data-fmt]").forEach(b => b.onclick = () => doExport(b.dataset.fmt));
 $("#csvBtn").onclick = () => { const b=new Blob([toCSV(DB)],{type:"text/csv;charset=utf-8"}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="guideline_db.csv"; a.click(); };
 window.addEventListener("hashchange", route);
-$("#ver").textContent = "(" + new Date().toLocaleDateString("ko-KR",{year:"numeric",month:"2-digit",day:"2-digit"}).replace(/\s/g,"").replace(/\.$/,"") + ")";
+$("#ver").textContent = "";
 function setHH(){ document.documentElement.style.setProperty("--hh", document.querySelector("header").offsetHeight + "px"); }
 setHH(); window.addEventListener("resize", setHH);
 $("#main").addEventListener("click", e => { if (document.body.classList.contains("navOpen")){ e.stopPropagation(); e.preventDefault(); document.body.classList.remove("navOpen"); } }, true);
-loadData();
+if (new URLSearchParams(location.search).get("view") === "directory") setupDirectory();
+else loadData();
 </script>
 </body>
 </html>
