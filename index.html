@@ -249,7 +249,11 @@
       + '<title>DY 프로젝트 관리</title>';
     let page = html.indexOf('<head>') >= 0 ? html.replace('<head>', '<head>' + headExtra) : headExtra + html;
     // 대영 업무매뉴얼 바로가기 버튼 — 상단 '인쇄 · 엑셀 / 인쇄 · PDF' 버튼 바로 아래 (발표 화면에서는 숨김)
-    const guideInject = '<style>#dyGuideRow .viewswitch{font-weight:700;color:#0f4c5c;border-color:#8dbac4;cursor:pointer}'
+    const guideInject = '<style>'
+      + 'header .hbtns>.viewswitch,header .hbtns>.branch-menu>.branch-toggle,header .hbtns>#dyGuideRow>summary{box-sizing:border-box;height:25px;min-height:25px;padding:0 8px;display:flex;align-items:center;justify-content:center;font:600 13px/1 sans-serif;white-space:nowrap;color:#0f4c5c;background:#fff;border:1px solid #8dbac4;border-radius:6px;cursor:pointer}'
+      + 'header .hbtns>.branch-menu>.branch-toggle{gap:8px}'
+      + 'header .hbtns>.branch-menu>.branch-toggle[aria-expanded="true"],header .hbtns>#dyGuideRow[open]>summary{background:#eaf4f5}'
+      + '@media(max-width:480px){header .hbtns>.viewswitch,body.m header .hbtns>.branch-menu>.branch-toggle,header .hbtns>#dyGuideRow>summary{font-size:12px;padding:0 6px}}'
       + '.dy-manual-menu{position:relative;text-align:left}.dy-manual-menu summary{list-style:none;cursor:pointer;padding:6px 11px;border:1px solid #8dbac4;border-radius:6px;color:#0f4c5c;background:white;font:600 13px sans-serif}.dy-manual-menu summary::-webkit-details-marker{display:none}.dy-manual-menu[open]>div{position:absolute;right:0;top:100%;z-index:1000;margin-top:4px;background:#fff;border:1px solid #cedade;box-shadow:0 4px 14px #17384526;border-radius:6px;min-width:120px;padding:4px}.dy-manual-menu a{display:block;color:#153d49;padding:8px;text-decoration:none}.dy-manual-menu a:hover,.dy-manual-menu a:focus{background:#eaf4f5}#dyGuideFab{position:fixed;right:16px;top:12px;z-index:1000}'
       + 'body.presenting #dyGuideRow,body.presenting #dyGuideFab{display:none!important}'
       // 프로젝트 상세(일반·발표 화면) 항목 소제목: 관리번호·담당자·계약기간·진행 현황 등을 크고 파랗게 + 왼쪽 띠
@@ -263,7 +267,7 @@
       + 'var pr=document.getElementById("prBtns"),d=document.createElement("details");'
       + 'd.id=pr?"dyGuideRow":"dyGuideFab";d.className="dy-manual-menu";'
       + 'd.innerHTML=\'<summary class="viewswitch">매뉴얼 및 주소록</summary><div><a href="guide.html">매뉴얼</a><a href="guide.html?view=directory">주소록</a></div>\';'
-      + 'if(pr&&pr.parentNode){pr.parentNode.insertBefore(d,pr.nextSibling);}else{document.body.appendChild(d);}'
+      + 'if(pr&&pr.parentNode){pr.parentNode.appendChild(d);}else{document.body.appendChild(d);}'
       + 'document.addEventListener("click",function(e){if(!d.contains(e.target))d.open=false;});'
       + 'd.onkeydown=function(e){if(e.key==="Escape"){d.open=false;d.firstChild.focus();}};'
       + '})();<\/script>'
